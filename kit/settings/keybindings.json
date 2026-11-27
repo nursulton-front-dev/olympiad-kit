@@ -1,0 +1,30 @@
+[
+  {
+    "key": "ctrl+shift+b",
+    "command": "workbench.action.tasks.runTask",
+    "args": "C++: compile",
+    "when": "editorLangId == cpp"
+  },
+  {
+    "key": "f6",
+    "command": "workbench.action.tasks.runTask",
+    "args": "C++: compile and run",
+    "when": "editorLangId == cpp"
+  },
+  {
+    "key": "f6",
+    "command": "workbench.action.tasks.runTask",
+    "args": "Python: run",
+    "when": "editorLangId == python"
+  },
+  {
+    "key": "ctrl+alt+b",
+    "command": "cph.runTestCases",
+    "when": "editorLangId == cpp || editorLangId == python"
+  },
+  {
+    "key": "ctrl+alt+n",
+    "command": "code-runner.run",
+    "when": "editorLangId == cpp || editorLangId == python"
+  }
+]
