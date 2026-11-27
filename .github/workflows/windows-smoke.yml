@@ -1,0 +1,32 @@
+name: Windows installer smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse embedded Windows PowerShell and run setup
+        shell: powershell
+        run: |
+          $text = [IO.File]::ReadAllText((Join-Path $PWD 'kit\SETUP.bat'))
+          $body = $text.Substring($text.IndexOf('# POWERSHELL') + 12)
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseInput($body, [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+          $before = (Get-FileHash kit\workspace\main.cpp -Algorithm SHA256).Hash
+          cmd.exe /d /c 'kit\SETUP.bat <NUL'
+          if ($LASTEXITCODE -ne 0) { throw 'SETUP failed' }
+          $after = (Get-FileHash kit\workspace\main.cpp -Algorithm SHA256).Hash
+          if ($before -ne $after) { throw 'Original template changed' }
+          $profile = Get-Content kit\settings\profile\User\settings.json -Raw | ConvertFrom-Json
+          if (-not $profile.'chat.disableAIFeatures') { throw 'AI must be disabled by default' }
+      - name: Run setup again to check reuse
+        shell: powershell
+        run: |
+          cmd.exe /d /c 'kit\START.bat <NUL'
+          if ($LASTEXITCODE -ne 0) { throw 'Second setup run failed' }

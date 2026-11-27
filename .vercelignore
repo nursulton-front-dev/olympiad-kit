@@ -5,3 +5,5 @@ kit/vsix
 *.zip
 *.vsix
 tests
+.env
+.env.*

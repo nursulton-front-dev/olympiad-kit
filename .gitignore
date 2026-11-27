@@ -20,3 +20,5 @@ kit/workspace/*.exe
 public/downloads/
 !public/downloads/.gitkeep
 .DS_Store
+.vercel
+.env*
